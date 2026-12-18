@@ -73,8 +73,8 @@ const rules = computed(() => {
   border: 1px solid var(--line);
   border-radius: 1rem;
   color: var(--ink);
-  background: #f5f7fa;
-  background: linear-gradient(105deg, color-mix(in srgb, var(--stage-start, #8c99ad) 15%, white), white 82%);
+  background: var(--base);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--stage-start, #8c99ad) 15%, var(--paper)), var(--paper) 82%);
   text-decoration: none;
 }
 
@@ -134,9 +134,9 @@ a.evolution-card:hover {
   overflow-wrap: anywhere;
 }
 
-.evolution-identity small { color: #495b71; font: 700 .75rem ui-monospace, monospace; }
+.evolution-identity small { color: var(--muted); font: 700 .75rem ui-monospace, monospace; }
 .evolution-identity strong { font-size: clamp(.92rem, 3vw, 1.15rem); line-height: 1.2; }
-.evolution-arrow { margin-left: auto; padding-inline: .15rem; color: var(--stage-ink); font-size: 1.5rem; }
+.evolution-arrow { margin-left: auto; padding-inline: .15rem; color: var(--muted); font-size: 1.5rem; }
 
 .evolution-branches {
   position: relative;
@@ -179,8 +179,8 @@ a.evolution-card:hover {
   margin-top: .35rem;
   padding: .6rem .75rem;
   border-radius: .65rem;
-  background: #f5f7fa;
-  color: #495b71;
+  background: var(--base);
+  color: var(--muted);
   font-size: .8rem;
   overflow-wrap: anywhere;
 }

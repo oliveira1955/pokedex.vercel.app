@@ -20,16 +20,16 @@ export function toggle(kind, slug) {
   return true;
 }
 
-function createList(key, generation) {
+function createList(key) {
   const filters = reactive({
-    search: "", type: "", generation, sort: "number", limit: 24, scroll: 0,
+    search: "", type: "", generation: "", sort: "number", limit: 24, scroll: 0,
     ...readStorage(key, {}, "sessionStorage"),
   });
   watch(filters, value => writeStorage(key, value, "sessionStorage"), { deep: true });
   return filters;
 }
 
-export const catalogList = createList("pokedex:catalog:v1", "1");
-export const favoritesList = createList("pokedex:favorites:v1", "");
+export const catalogList = createList("pokedex:catalog:v1");
+export const favoritesList = createList("pokedex:favorites:v1");
 export const retro = reactive({ enabled: readStorage("pokedex:retro", false) });
 watch(retro, value => writeStorage("pokedex:retro", value.enabled));

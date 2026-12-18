@@ -9,11 +9,12 @@ export const bySlug = new Map(entries.map(entry => [entry.slug, entry]));
 export const bySpecies = new Map(entries.map(entry => [entry.species, entry]));
 const requests = new Map();
 const CACHE_KEY = "pokedex:api:v1";
-const cache = readStorage(CACHE_KEY, {});
+let cache;
 const MAX_ENTRIES = 45;
 const WEEK = 7 * 86400000;
 
 export function getResource(path) {
+  cache ??= readStorage(CACHE_KEY, {});
   const key = path.replace(/^https:\/\/pokeapi\.co\/api\/v2\//, "").replace(/^\/|\/$/g, "");
   if (cache[key] && Date.now() - cache[key].time < WEEK) return Promise.resolve(cache[key].data);
   if (!requests.has(key)) {
@@ -44,6 +45,8 @@ export function artwork(pokemon, { shiny = false, retro = false } = {}) {
       official?.[shiny ? "front_shiny" : "front_default"] ??
       sprites[shiny ? "front_shiny" : "front_default"];
   }
+  // Keep the first page available without waiting for the sprite host.
+  if (!retro && pokemon.id >= 1 && pokemon.id <= 24) return "/art/catalog/" + pokemon.id + ".webp";
   const root = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
   return retro ? root + pokemon.id + ".png" : root + "other/official-artwork/" + pokemon.id + ".png";
 }

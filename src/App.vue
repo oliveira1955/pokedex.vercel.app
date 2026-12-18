@@ -6,14 +6,22 @@
         <span class="ball" aria-hidden="true"></span> Pokédex
       </RouterLink>
       <nav :aria-label="t('catalog')">
-        <RouterLink :to="{ name: 'catalog' }"><span class="nav-icon catalog-icon material-icons" aria-hidden="true">grid_view</span>{{ t("catalog") }}</RouterLink>
-        <RouterLink :to="{ name: 'favorites' }"><span class="nav-icon" aria-hidden="true">♥</span>{{ t("favorites") }} <small>{{ collections.favorites.length }}</small></RouterLink>
-        <RouterLink :to="{ name: 'comparison' }"><span class="nav-icon" aria-hidden="true">⇄</span>{{ t("compare") }} <small>{{ collections.comparison.length }}/2</small></RouterLink>
-        <RouterLink :to="{ name: 'team' }"><span class="nav-icon" aria-hidden="true">♧</span>{{ t("team") }} <small>{{ collections.team.length }}/6</small></RouterLink>
+        <RouterLink v-for="(label, name) in navigation" :key="name" :to="{ name }">
+          <DexIcon :name="name" />{{ t(label) }}
+          <small v-if="collections[name]?.length">{{ collections[name].length }}</small>
+        </RouterLink>
       </nav>
-      <select v-model="locale" :aria-label="t('language')">
-        <option v-for="(label, code) in languages" :key="code" :value="code">{{ label }}</option>
-      </select>
+      <div class="preferences">
+        <label class="language-select">
+          <DexIcon name="language" />{{ locale.toUpperCase() }}<DexIcon name="down" />
+          <select v-model="locale" :aria-label="t('language')">
+            <option v-for="(label, code) in languages" :key="code" :value="code">{{ label }}</option>
+          </select>
+        </label>
+        <button class="theme-button" type="button" :aria-label="t('darkMode')" :aria-pressed="dark" @click="dark = !dark">
+          <DexIcon :name="dark ? 'sun' : 'moon'" />
+        </button>
+      </div>
     </div>
   </header>
   <main id="main-content" class="shell content" tabindex="-1">
@@ -23,11 +31,21 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import IndexPage from "./pages/IndexPage.vue";
 import { languages, locale, t } from "./lib/i18n";
 import { collections } from "./lib/state";
+
+import DexIcon from "./components/DexIcon.vue";
+import { readStorage, writeStorage } from "./lib/storage";
+
+const navigation = { catalog: "catalog", favorites: "favorites", comparison: "compare", team: "team" };
+const dark = ref(readStorage("pokedex:dark", false));
+watch(dark, value => {
+  document.documentElement.classList.toggle("dark", value);
+  writeStorage("pokedex:dark", value);
+}, { immediate: true });
 
 const route = useRoute();
 const catalogView = computed(() => {

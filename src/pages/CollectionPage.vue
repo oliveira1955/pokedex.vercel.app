@@ -1,7 +1,7 @@
 <template>
-  <section class="intro">
+  <section class="intro collection-heading">
     <div>
-      <h1>{{ t(isTeam ? "team" : "compare") }}</h1>
+      <h1>{{ t(isTeam ? "team" : "compare") }} <small>{{ members.length }} / {{ limit }}</small></h1>
       <p>{{ t(isTeam ? "teamEmpty" : "compareEmpty") }}</p>
     </div>
     <label v-if="members.length < limit" class="search-field">
@@ -24,6 +24,17 @@
         @click="toggle(kind, entry.slug)">×</button>
     </article>
   </div>
+
+  <section v-if="members.length < limit" class="suggestions">
+    <h2>{{ t(isTeam ? "addTeam" : "addCompare") }}</h2>
+    <div class="quick-add">
+      <button v-for="entry in suggestions" :key="entry.slug" type="button" @click="add(entry.slug)">
+        <PokemonArt :pokemon="entry" name="" :retro="retro.enabled" />
+        {{ nameOf(entry) }}
+        <span aria-hidden="true">+</span>
+      </button>
+    </div>
+  </section>
 
   <section v-if="!isTeam && members.length === 2" class="panel">
     <h2>{{ t("stats") }}</h2>
@@ -83,6 +94,8 @@ const kind = computed(() => isTeam.value ? "team" : "comparison");
 const limit = computed(() => isTeam.value ? 6 : 2);
 const members = computed(() => collections[kind.value].map(slug => bySlug.get(slug)));
 const options = computed(() => entries.filter(entry => !collections[kind.value].includes(entry.slug)));
+const suggestions = computed(() => [1, 4, 7, 25, 133, 143, 94, 149, 150, 39, 52, 54]
+  .map(id => options.value.find(entry => entry.number === id)).filter(Boolean).slice(0, 6));
 const comparison = ref([]);
 const status = ref("loading");
 let requestId = 0;

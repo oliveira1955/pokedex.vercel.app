@@ -2,7 +2,10 @@
 <html lang="pt-BR">
   <head>
     <title><%= productName %></title>
+    <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 
+    <link rel="preload" as="image" href="/art/valley-small.webp" media="(max-width: 920px)">
+    <link rel="preload" as="image" href="/art/valley.webp" media="(min-width: 921px)">
     <meta charset="utf-8">
     <meta name="description" content="<%= productDescription %>">
     <meta name="format-detection" content="telephone=no">

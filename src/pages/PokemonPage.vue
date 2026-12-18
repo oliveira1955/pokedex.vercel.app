@@ -33,16 +33,16 @@
         </div>
         <div v-if="entry && pokemon.is_default" class="action-row profile-actions">
           <button class="button profile-team" type="button" :aria-pressed="saved('team')" @click="update('team')">
-            <span class="material-icons" aria-hidden="true">groups</span>
+            <q-icon :name="matGroups" />
             <span>{{ t(saved("team") ? "removeTeam" : "addTeam") }}</span>
           </button>
           <button class="button profile-compare" type="button" :aria-pressed="saved('comparison')" @click="update('comparison')">
-            <span class="material-icons" aria-hidden="true">swap_horiz</span>
+            <q-icon :name="matSwapHoriz" />
             <span>{{ t(saved("comparison") ? "inComparison" : "addCompare") }}</span>
           </button>
           <button class="icon-button profile-favorite" type="button" :aria-pressed="saved('favorites')"
             :aria-label="t(saved('favorites') ? 'unfavorite' : 'favorite')" @click="update('favorites')">
-            <span class="material-icons" aria-hidden="true">{{ saved("favorites") ? "favorite" : "favorite_border" }}</span>
+            <q-icon :name="saved('favorites') ? matFavorite : matFavoriteBorder" />
           </button>
         </div>
       </div>
@@ -64,11 +64,11 @@
       <template v-if="active === 'overview'">
         <dl class="overview-metrics">
           <div>
-            <span class="metric-icon material-icons" aria-hidden="true">adjust</span>
+            <q-icon class="metric-icon" :name="matAdjust" />
             <dt>{{ t("captureRate") }}</dt><dd>{{ numeric(species.capture_rate) }}</dd>
           </div>
           <div>
-            <span class="metric-icon material-icons" aria-hidden="true">star</span>
+            <q-icon class="metric-icon" :name="matStar" />
             <dt>{{ t("baseExperience") }}</dt><dd>{{ numeric(pokemon.base_experience) }}</dd>
           </div>
         </dl>
@@ -107,7 +107,7 @@
           <details v-for="category in defenseCategories" :key="category.key" :data-defense="category.key">
             <summary>
               <span class="defense-icon" aria-hidden="true">
-                <span class="material-icons">{{ category.icon }}</span>
+                <q-icon :name="category.icon" />
               </span>
               <span>{{ t(category.key) }}</span>
               <span class="defense-count">{{ format(category.count) }}</span>
@@ -165,6 +165,10 @@
 </template>
 
 <script setup>
+import {
+  matGroups, matSwapHoriz, matFavorite, matFavoriteBorder, matAdjust,
+  matStar, matTrendingUp, matTrendingDown, matRemove, matBlock,
+} from "@quasar/extras/material-icons";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import EvolutionTree from "../components/EvolutionTree.vue";
@@ -231,10 +235,10 @@ const defenseGroups = computed(() => {
   return [...groups.values()].sort((a, b) => b.damage - a.damage);
 });
 const defenseCategories = computed(() => [
-  { key: "weak", icon: "trending_up" },
-  { key: "resist", icon: "trending_down" },
-  { key: "neutral", icon: "remove" },
-  { key: "immune", icon: "block" },
+  { key: "weak", icon: matTrendingUp },
+  { key: "resist", icon: matTrendingDown },
+  { key: "neutral", icon: matRemove },
+  { key: "immune", icon: matBlock },
 ].map(({ key, icon }) => {
   const groups = defenseGroups.value.filter(group => group.key === key);
   return { key, icon, groups, count: groups.reduce((total, group) => total + group.types.length, 0) };
